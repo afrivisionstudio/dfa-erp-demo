@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="fr" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#062219">
+  <meta name="description" content="DFA ERP — gestion intégrale du Complexe Sportif D'Batdis (Keur Massar Nord, Zone de recasement) : réservations, caisse, dépenses et pilotage. Application locale, mobile-first.">
+  <meta name="format-detection" content="telephone=no">
+  <title>DFA ERP · Complexe Sportif D'Batdis</title>
+
+  <!-- Tailwind CSS (CDN) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            pitch: {
+              50: '#f0fdf6', 100: '#d9fbe7', 200: '#a7f3c9', 300: '#6ee7a8',
+              400: '#34c77b', 500: '#1fa463', 600: '#147a4f', 700: '#0f5138',
+              800: '#0b3a2a', 900: '#07271d', 950: '#04150f'
+            },
+            volt: { DEFAULT: '#c9f73f', soft: '#e6ff9c', 500: '#bfe82f', 600: '#a8d41f' }
+          },
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+            display: ['Sora', 'Inter', 'ui-sans-serif', 'system-ui', 'sans-serif']
+          },
+          boxShadow: {
+            float: '0 24px 60px -28px rgba(4, 21, 15, 0.45)'
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Polices -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Styles spécifiques -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="font-sans text-slate-900 antialiased">
+  <a class="skip-link" href="#main">Aller au contenu</a>
+
+  <div id="app" class="app-shell">
+
+    <!-- ================= EN-TÊTE ================= -->
+    <header class="site-header">
+      <div class="header-pitch" aria-hidden="true"></div>
+
+      <div class="mx-auto w-full max-w-5xl px-4 pb-4 pt-[max(1rem,env(safe-area-inset-top))] sm:px-6 sm:pb-5 sm:pt-6">
+
+        <!-- Marque + actions -->
+        <div class="flex items-center justify-between gap-3">
+          <a id="brand-link" href="#/client" class="flex min-w-0 items-center gap-3 rounded-2xl" aria-label="DFA — Complexe Sportif D'Batdis, retour à l'espace client">
+            <span class="brand-mark" aria-hidden="true">DFA</span>
+            <span class="min-w-0">
+              <span id="brand-name" class="block truncate font-display text-[15px] font-bold leading-tight tracking-tight text-white sm:text-lg">
+                Complexe Sportif D'Batdis
+              </span>
+              <span class="mt-1 flex items-center gap-1.5 text-[11px] leading-none text-white/60 sm:text-xs">
+                <i data-lucide="map-pin" class="h-3 w-3 flex-none" aria-hidden="true"></i>
+                <span id="brand-location" class="truncate">Keur Massar Nord · Zone de recasement</span>
+              </span>
+            </span>
+          </a>
+
+          <div class="flex flex-none items-center gap-2">
+            <a id="whatsapp-link"
+               class="icon-btn icon-btn--wa"
+               href="https://wa.me/221779027878"
+               target="_blank" rel="noopener noreferrer"
+               aria-label="Contacter le Complexe Sportif D'Batdis sur WhatsApp au +221 77 902 78 78"
+               title="WhatsApp · +221 77 902 78 78">
+              <i data-lucide="message-circle" class="h-[18px] w-[18px]" aria-hidden="true"></i>
+            </a>
+
+            <button id="lock-btn" type="button" class="lock-btn" aria-label="Verrouiller la session en cours" hidden>
+              <i data-lucide="lock" class="h-4 w-4" aria-hidden="true"></i>
+              <span class="lock-btn__label">Verrouiller</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Navigation supérieure par rôle -->
+        <nav id="role-nav" class="role-nav mt-4 sm:mt-5" aria-label="Navigation principale">
+          <a class="role-tab" href="#/client" data-role-link="client" aria-current="page">
+            <i data-lucide="user-round" aria-hidden="true"></i><span>Client</span>
+          </a>
+          <a class="role-tab" href="#/gerant" data-role-link="manager">
+            <i data-lucide="shield-check" aria-hidden="true"></i><span>Gérant</span>
+          </a>
+          <a class="role-tab" href="#/proprietaire" data-role-link="owner">
+            <i data-lucide="crown" aria-hidden="true"></i><span>Propriétaire</span>
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <!-- ================= BANDEAU MODE DÉMO ================= -->
+    <aside id="demo-banner" class="demo-banner" role="note" aria-label="Information Mode Démo">
+      <div class="demo-banner__inner">
+        <p class="demo-banner__text">Mode Démo — Les données sont stockées localement sur votre appareil (non synchronisées). PIN Gérant : 1234 · PIN Propriétaire : 9999.</p>
+        <button id="demo-banner-close" type="button" class="demo-banner__close" aria-label="Fermer le bandeau Mode Démo" title="Fermer">
+          <span aria-hidden="true">×</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ================= CONTENU ================= -->
+    <main id="main" tabindex="-1"
+          class="relative mx-auto w-full max-w-5xl flex-1 px-4 pb-6 pt-5 outline-none sm:px-6 sm:pb-10 sm:pt-8">
+
+      <!-- 3 conteneurs de vues, volontairement vides : prêts pour les étapes suivantes -->
+      <section class="view" id="view-client" data-view="client" data-placeholder="Espace Client — accueil, tarifs et réservation (prêt pour les prochains modules)" aria-label="Espace Client"></section>
+      <section class="view" id="view-manager" data-view="manager" data-placeholder="Espace Gérant — planning, réservations et caisse (prêt pour les prochains modules)" aria-label="Espace Gérant" hidden></section>
+      <section class="view" id="view-owner" data-view="owner" data-placeholder="Espace Propriétaire — rapports, finances et paramètres (prêt pour les prochains modules)" aria-label="Espace Propriétaire" hidden></section>
+
+      <!-- Écran PIN (Gérant / Propriétaire) -->
+      <section id="pin-screen" class="pin-screen" aria-labelledby="pin-title" hidden>
+        <div id="pin-card" class="pin-card">
+          <div class="relative">
+
+            <div class="flex items-center justify-between gap-3">
+              <span class="pin-badge">
+                <span id="pin-badge-icon" class="inline-flex" aria-hidden="true"><i data-lucide="shield-check"></i></span>
+                <span id="pin-role-label">Gérant</span>
+              </span>
+              <button id="pin-exit-btn" type="button" class="pin-exit">
+                <i data-lucide="arrow-left" class="h-3.5 w-3.5" aria-hidden="true"></i>
+                <span>Espace client</span>
+              </button>
+            </div>
+
+            <h1 id="pin-title" tabindex="-1" class="mt-5 font-display text-[1.55rem] font-bold leading-tight tracking-tight text-pitch-950">
+              Accès Gérant
+            </h1>
+            <p id="pin-subtitle" class="mt-1.5 text-sm leading-relaxed text-slate-500">
+              Saisissez votre code PIN à 4 chiffres pour déverrouiller cet espace.
+            </p>
+
+            <div class="mt-7 flex flex-col items-center">
+              <div id="pin-dots" class="pin-dots" role="group" aria-label="Code PIN saisi">
+                <span class="pin-dot"></span>
+                <span class="pin-dot"></span>
+                <span class="pin-dot"></span>
+                <span class="pin-dot"></span>
+              </div>
+              <p id="pin-error" class="pin-error" role="alert" aria-live="assertive"></p>
+
+              <div id="pin-keypad" class="pin-keypad" role="group" aria-label="Clavier numérique">
+                <button type="button" class="pin-key" data-key="1" aria-label="1">1</button>
+                <button type="button" class="pin-key" data-key="2" aria-label="2">2</button>
+                <button type="button" class="pin-key" data-key="3" aria-label="3">3</button>
+                <button type="button" class="pin-key" data-key="4" aria-label="4">4</button>
+                <button type="button" class="pin-key" data-key="5" aria-label="5">5</button>
+                <button type="button" class="pin-key" data-key="6" aria-label="6">6</button>
+                <button type="button" class="pin-key" data-key="7" aria-label="7">7</button>
+                <button type="button" class="pin-key" data-key="8" aria-label="8">8</button>
+                <button type="button" class="pin-key" data-key="9" aria-label="9">9</button>
+                <button type="button" class="pin-key pin-key--ghost" data-key="clear" aria-label="Effacer tout le code">
+                  <i data-lucide="rotate-ccw" class="h-[18px] w-[18px]" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="pin-key" data-key="0" aria-label="0">0</button>
+                <button type="button" class="pin-key pin-key--ghost" data-key="back" aria-label="Effacer le dernier chiffre">
+                  <i data-lucide="delete" class="h-[18px] w-[18px]" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+
+            <p class="mt-6 flex items-center justify-center gap-1.5 text-center text-[11px] text-slate-400">
+              <i data-lucide="lock-keyhole" class="h-3 w-3 flex-none" aria-hidden="true"></i>
+              <span>Session protégée · verrouillage automatique par inactivité</span>
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ================= PIED DE PAGE ================= -->
+    <footer class="site-footer">
+      <div class="mx-auto flex w-full max-w-5xl flex-col gap-2 px-4 pb-[max(1.1rem,env(safe-area-inset-bottom))] pt-2 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <p class="flex items-center gap-2 text-[11px] font-medium text-slate-500">
+          <span id="db-dot" class="status-dot" aria-hidden="true"></span>
+          <span id="db-status">Base locale en cours de chargement…</span>
+        </p>
+        <p class="text-[11px] text-slate-400">
+          DFA ERP <span id="app-version">v0.1</span> · <span id="session-status">Espace Client</span>
+        </p>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Notifications éphémères -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Modale Espace Client (formulaire de réservation / ticket numérique) -->
+  <div id="client-modal" class="modal" hidden>
+    <div class="modal__backdrop" data-client-action="close-modal" aria-hidden="true"></div>
+    <div class="modal__dialog" role="dialog" aria-modal="true" aria-labelledby="client-modal-title" tabindex="-1">
+      <div class="modal__grab" aria-hidden="true"></div>
+      <button type="button" class="modal__close" data-client-action="close-modal" aria-label="Fermer la fenêtre">
+        <i data-lucide="x" aria-hidden="true"></i><span class="icon-fallback" aria-hidden="true">×</span>
+      </button>
+      <div id="client-modal-body" class="modal__body"></div>
+    </div>
+  </div>
+
+  <noscript>
+    <div style="position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:1.5rem;background:#04150f;color:#fff;text-align:center;font-family:system-ui,sans-serif">
+      <p>DFA ERP nécessite JavaScript pour fonctionner. Activez-le puis rechargez la page.</p>
+    </div>
+  </noscript>
+
+  <!-- Lucide Icons (CDN) -->
+  <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
+
+  <!-- Base locale puis application -->
+  <script src="db.js"></script>
+  <script src="app.js"></script>
+
+  <!-- Bandeau Mode Démo : fermeture pour la session en cours uniquement -->
+  <script>
+    (function () {
+      var banner = document.getElementById('demo-banner');
+      var closeBtn = document.getElementById('demo-banner-close');
+      if (!banner || !closeBtn) return;
+      closeBtn.addEventListener('click', function () {
+        banner.hidden = true;
+      });
+    })();
+  </script>
+</body>
+</html>
